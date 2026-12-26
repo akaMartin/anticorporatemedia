@@ -48,6 +48,25 @@ The purpose of technology is to make being human easier. We treat AI as we would
 
 We're using Claude Opus 5.5 for a lot of the infrastructure planning and code generation. Models are changing fast so we likely won't update this with every version change, but wanted to be transparent about AI use on this project. Humans are still reviewing all code. 
 
+## Running it locally
+
+You need [uv](https://docs.astral.sh/uv/) and PostgreSQL 18 (on macOS: `brew install postgresql@18 && brew services start postgresql@18`).
+
+```sh
+uv python install 3.14
+uv venv --python 3.14 .venv
+source .venv/bin/activate
+uv pip install -r requirements.txt
+
+createdb noncorporatemedia
+cp .env.example .env              # then set DJANGO_SECRET_KEY
+python manage.py migrate
+python manage.py createsuperuser  # the first account is created by hand
+python manage.py runserver        # http://localhost:8000
+
+python -m pytest                  # run the tests
+```
+
 ## Anything else? 
 
 - I dunno, have fun? 
