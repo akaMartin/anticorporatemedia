@@ -8,7 +8,7 @@
 
 - **Django 5.2 LTS** (latest 5.2.x patch, pinned). Supported with security fixes until April 2028.
 - **Python 3.14** (amended 2026-12-26; originally 3.12). The newest Python that Django 5.2 supports (added in 5.2.8), with security fixes until October 2030. Production runs in Docker, so the image sets the Python version, not the server's operating system.
-- **PostgreSQL** locally and in production, via `psycopg` 3. No SQLite, even in development, so tests run against the same database as production.
+- **PostgreSQL 18** (version added 2026-12-26) locally and in production, via `psycopg` 3. Supported until November 2030, matching Python 3.14; Django 5.2 supports PostgreSQL 14 and higher. PostgreSQL 19 (November 2026) was too new to adopt, and 17 ends a year sooner. Major-version upgrades need a full dump and reload, so starting on a recent version keeps them rare. No SQLite, even in development, so tests run against the same database as production.
 - **Custom user model** (`accounts.User`, subclassing `AbstractUser`) created before the first migration, even though it starts with no extra fields.
 - **First dependencies,** pinned in `requirements.txt`:
   - `Django` (BSD-3)
