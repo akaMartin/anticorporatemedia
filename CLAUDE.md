@@ -25,7 +25,7 @@ A small, invite-only, adults-only social network for keeping up with friends, bu
 
 ## Security and privacy requirements
 
-- **Adults only:** date of birth checked at signup; under-18 signups rejected. Store only "confirmed 18+" and the confirmation date, never the birthdate.
+- **Adults only:** date of birth checked at signup; under-18 signups rejected. Store only "confirmed 18+" and the confirmation date, never the birthdate. The after-launch birthdays feature stores an optional month and day only, never the year (decision 0005).
 - **Photo metadata:** strip all EXIF/XMP/IPTC (GPS, device, timestamps) on upload, before storage. Apply orientation to pixels first. Convert HEIC via `pillow-heif`. Test with a GPS-tagged image. The unstripped original is never written anywhere.
 - **Data export (phase 6):** require password re-entry; email the owner on every export; stream the ZIP directly, never store it. Format details in `docs/spec.md`.
 
