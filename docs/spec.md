@@ -69,6 +69,7 @@ The launch feature set is deliberately small. Everything else waits until friend
 | Posts | Link preview cards, multiple photos per post, editing your own posts. |
 | Notifications | Optional email notifications for each in-app notification, with default set to on but easily modifiable (button within email, easy notification controls in account settings). |
 | Invites | Per-user invite limits. |
+| Birthdays | Optional month and day (never the year), visible to friends only. An unobtrusive list of friends' upcoming birthdays; no notifications. See decision 0005. |
 
 ## Data export (after launch)
 
@@ -140,7 +141,7 @@ It is built locally first, tried by friends on staging, and opened to invites on
 3. **Deploy:** rebuild the droplet, set up Docker, Caddy, Postgres, the production Spaces bucket and Resend, point DNS, and add backups. Staging first, a few friends test.
 4. **Before inviting anyone:** ToS and privacy page, About page with costs, DMCA agent registration.
 5. **Launch** to the founding friend group.
-6. **After launch, in order of what friends ask for:** data export, tagging with the photo opt-in share, self-serve account deletion, link preview cards, multiple photos per post, email notifications, post editing, per-user invite limits. Until self-serve deletion ships, deletion requests are handled manually under the same rules.
+6. **After launch, in order of what friends ask for:** data export, tagging with the photo opt-in share, self-serve account deletion, link preview cards, multiple photos per post, email notifications, post editing, per-user invite limits, birthdays. Until self-serve deletion ships, deletion requests are handled manually under the same rules.
 
 ## How it's built
 
