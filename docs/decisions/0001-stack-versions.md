@@ -1,7 +1,7 @@
 # 0001: Django 5.2 LTS, custom user model, first dependencies
 
 - **Date:** 2026-11-12
-- **Status:** Pending Tristan review
+- **Status:** Accepted (Martin and Tristan, in person, 2026-12-26)
 - **Implemented in:** _(link the PR that builds the project skeleton)_
 
 ## Decision

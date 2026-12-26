@@ -54,8 +54,8 @@ The launch feature set is deliberately small. Everything else waits until friend
 | Friendship | Send, accept, decline or cancel requests. Unfriend. Block, which hides both people from each other and prevents new requests. |
 | Posts | Text, a single photo, or a plain link. Delete your own posts. |
 | Comments | Anyone who can see a post can comment. The post's author can delete any comment on it. |
-| Likes | One like per person per post, with a visible count. Never used for ordering. |
-| Feed | Friends' posts, newest first, split into numbered pages instead of infinite scroll. A "you're all caught up" marker at your last visit; older pages remain browsable. |
+| Likes | One like per person per post, showing who liked it, with no count. Never used for ordering. |
+| Feed | Friends' posts and your own, newest first, split into numbered pages instead of infinite scroll. A "you're all caught up" marker at your last visit; older pages remain browsable. A manual "Refresh" button loads new posts; the feed never updates on its own. |
 | Walls | Your posts. |
 | Notifications | In-app list: friend requests and comments on your posts. |
 
@@ -64,7 +64,7 @@ The launch feature set is deliberately small. Everything else waits until friend
 | Area | Behavior |
 | --- | --- |
 | Data export | One button on the account page; see Data export below. |
-| Tagging | Tag friends in any post. Photo tags offer an opt-in share to your friends' feeds and your wall, which then also appear in feeds and on walls. Remove a tag of yourself. |
+| Tagging | Tag friends in any post; only the poster can tag people in a photo. Photo tags offer the tagged person an opt-in share to their wall and their friends' feeds. A share points to the original photo, so deleting the post removes it everywhere. Remove a tag of yourself. |
 | Account deletion (self-serve) | Removes the profile, posts, photos, likes and friendships; comments remain, attributed to "Deleted user." Export is offered first. |
 | Posts | Link preview cards, multiple photos per post, editing your own posts. |
 | Notifications | Optional email notifications for each in-app notification, with default set to on but easily modifiable (button within email, easy notification controls in account settings). |
@@ -135,9 +135,9 @@ The stack is a custom Django app on the existing DigitalOcean droplet. The dropl
 
 It is built locally first, tried by friends on staging, and opened to invites only after the legal minimum is in place. Launch is deliberately small; everything in phase 6 waits until friends are using it.
 
-1. **Core, on a laptop:** invite-only signup (18+), mutual friend requests, unfriend and block, text posts, single-photo posts, plain links, comments (authors can delete comments on their posts), likes, paged feed with caught-up marker, photo metadata stripping on upload. The data model is export-ready from day one: every piece of user content records its author. Tests for every core rule.
+1. **Core, on a laptop:** invite-only signup (18+), mutual friend requests, unfriend and block, text posts, single-photo posts, plain links, comments (authors can delete comments on their posts), likes, paged feed with caught-up marker, photo metadata stripping on upload, photos stored in a private development Spaces bucket (never on a laptop). The data model is export-ready from day one: every piece of user content records its author. Tests for every core rule.
 2. **Second pass:** report button and admin queue, in-app notifications (friend requests, comments on your posts).
-3. **Deploy:** rebuild the droplet, set up Docker, Caddy, Postgres, Spaces and Resend, point DNS, and add backups. Staging first, a few friends test.
+3. **Deploy:** rebuild the droplet, set up Docker, Caddy, Postgres, the production Spaces bucket and Resend, point DNS, and add backups. Staging first, a few friends test.
 4. **Before inviting anyone:** ToS and privacy page, About page with costs, DMCA agent registration.
 5. **Launch** to the founding friend group.
 6. **After launch, in order of what friends ask for:** data export, tagging with the photo opt-in share, self-serve account deletion, link preview cards, multiple photos per post, email notifications, post editing, per-user invite limits. Until self-serve deletion ships, deletion requests are handled manually under the same rules.

@@ -18,7 +18,7 @@ A small, invite-only, adults-only social network for keeping up with friends, bu
 ## Stack
 
 - Django (server-rendered templates, light HTMX where needed), PostgreSQL
-- Photos: DigitalOcean Spaces via the S3 API (django-storages). Never on local disk in production.
+- Photos: DigitalOcean Spaces via the S3 API (django-storages), private buckets, signed URLs. Never on local disk, in development or production; tests use Django's in-memory storage. See `docs/decisions/0003-photo-uploads-and-storage.md`.
 - Email: Resend HTTP API through Django's email backend. Not SMTP: DigitalOcean blocks SMTP ports.
 - Prod: Docker (official `docker-ce` + `docker compose` plugin, never `docker-compose` v1), Caddy for HTTPS, Ubuntu 24.04 droplet with 2 GB RAM
 - Backups: DigitalOcean droplet backups plus nightly `pg_dump` to Spaces
