@@ -19,6 +19,7 @@
 - The recipient can accept or decline. A declined request disappears for the recipient.
 - **The sender can't tell a decline from an unanswered request.** For 14 days after a decline, the sender still sees "Request sent". After that it clears quietly, and they can ask again.
 - If the sender cancels a declined request within those 14 days and asks again, they see "Request sent" again, but nothing reaches the other person.
+- Once the 14 days are over, the declined request is deleted (`python manage.py delete_old_declines`, run nightly in production), since we don't keep data we don't need.
 ### Finding people
 
 There is no search, directory or suggestion list.
