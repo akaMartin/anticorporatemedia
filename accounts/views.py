@@ -54,4 +54,6 @@ def signup(request, token):
         login(request, user)
         return redirect("home")
 
-    return render(request, "accounts/signup.html", {"form": form})
+    return render(
+        request, "accounts/signup.html", {"form": form, "inviter": invite.created_by}
+    )

@@ -36,6 +36,7 @@ class SignupForm(UserCreationForm):
         if inviter is not None:
             self.fields["befriend_inviter"] = forms.BooleanField(
                 label=f"Be friends with {inviter}",
+                help_text="Untick this if you'd rather not. You can add friends later.",
                 initial=True,
                 required=False,
             )

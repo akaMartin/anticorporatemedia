@@ -4,7 +4,11 @@
 
 {% block content %}
   <h1>Join Noncorporate Media</h1>
-  <p>You've been invited by a friend. Noncorporate Media is for adults 18 and over.</p>
+  {% if inviter %}
+    <p>{{ inviter }} invited you to join. Noncorporate Media is for adults 18 and over.</p>
+  {% else %}
+    <p>You've been invited by a friend. Noncorporate Media is for adults 18 and over.</p>
+  {% endif %}
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

@@ -1,7 +1,7 @@
 # 0006: Friendships, finding friends and blocking in Phase 1
 
 - **Date:** 2026-12-27
-- **Status:** Accepted by Martin
+- **Status:** Accepted by Martin (chosen from options presented in a Claude Code session, then confirmed after code review on 2026-12-27). Core rule 1 updated to match.
 - **Implemented in:** _(link the PR that builds friendships and blocking)_
 
 ## Decision
@@ -9,7 +9,7 @@
 ### Becoming friends
 
 - **A friendship is one record for the pair,** never two one-way records (core rule 1). It is created only when a request is accepted, or through an invite as below.
-- **Invites count as a request.** Signing up through an invite link shows a pre-ticked "Be friends with Ana" box. Leaving it ticked accepts the inviter's request; unticking it means no friendship.
+- **Invites count as a request** (core rule 1). The invites page tells the inviter that sending an invite also offers their friendship. Signing up through the link shows who sent it and a pre-ticked "Be friends with Ana" box. Leaving it ticked accepts the inviter's request; unticking it means no friendship.
 - **Requests crossing each other:** if Ben asks Ana while Ana's request to Ben is waiting, they become friends at once, since both asked.
 - **Unfriending** removes the friendship for both people. Either can send a new request later.
 - **Unfriend and Block ask "Are you sure?" first,** on a page explaining what will happen. It works without JavaScript.
@@ -19,7 +19,6 @@
 - The recipient can accept or decline. A declined request disappears for the recipient.
 - **The sender can't tell a decline from an unanswered request.** For 14 days after a decline, the sender still sees "Request sent". After that it clears quietly, and they can ask again.
 - If the sender cancels a declined request within those 14 days and asks again, they see "Request sent" again, but nothing reaches the other person.
-
 ### Finding people
 
 There is no search, directory or suggestion list.
@@ -53,6 +52,7 @@ There is no search, directory or suggestion list.
 
 ## Tradeoffs
 
+- Inviting someone makes you friends with them unless they untick the box. The inviter is told this on the invites page but has no separate opt-out; anyone who doesn't want the friendship can unfriend afterwards.
 - Your friends can see who your other friends are.
 - Anyone logged in who knows or guesses your username can see your name and mutual friends.
 - A determined sender might guess a decline when "Request sent" clears after 14 days.

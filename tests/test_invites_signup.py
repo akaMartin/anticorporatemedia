@@ -1,6 +1,7 @@
 """Invite-only signup for adults (spec: Accounts; decision 0004; CLAUDE.md)."""
 
 import datetime
+import html
 
 import pytest
 from django.apps import apps
@@ -200,6 +201,17 @@ def test_signup_offers_friendship_with_inviter_pre_ticked(client, invite):
     assert "befriend_inviter" in form.fields
     assert form.fields["befriend_inviter"].initial is True
     assert "Be friends with Ana" in form.fields["befriend_inviter"].label
+
+
+def test_invites_page_tells_inviter_it_offers_friendship(client, inviter):
+    client.force_login(inviter)
+    content = html.unescape(client.get(reverse("invites")).content.decode())
+    assert "also offers your friendship" in content
+
+
+def test_signup_page_names_the_inviter(client, invite):
+    content = html.unescape(client.get(signup_url(invite)).content.decode())
+    assert "Ana invited you" in content
 
 
 def test_ticked_box_makes_new_member_friends_with_inviter(client, invite, inviter):
