@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Friends · Noncorporate Media{% endblock %}
+
+{% block content %}
+  <h1>Friends</h1>
+
+  {% if incoming %}
+    <h2>Friend requests</h2>
+    <ul>
+      {% for person in incoming %}
+        <li>
+          <a href="{% url 'profile' person.username %}">{{ person }}</a>
+          {% url 'accept_request' person.username as action %}{% include "social/_button.html" with label="Accept" %}
+          {% url 'decline_request' person.username as action %}{% include "social/_button.html" with label="Decline" %}
+          <a href="{% url 'block' person.username %}?next={{ request.get_full_path|urlencode }}">Block</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2>Your friends</h2>
+  {% include "social/_people.html" with people=friends empty="No friends yet. Invite someone, or find people through your friends' lists." %}
+
+  {% if sent %}
+    <h2>Requests you've sent</h2>
+    <ul>
+      {% for person in sent %}
+        <li>
+          <a href="{% url 'profile' person.username %}">{{ person }}</a>
+          {% url 'cancel_request' person.username as action %}{% include "social/_button.html" with label="Cancel" %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if blocked %}
+    <h2>People you've blocked</h2>
+    <ul>
+      {% for person in blocked %}
+        <li>
+          {{ person }}
+          {% url 'unblock' person.username as action %}{% include "social/_button.html" with label="Unblock" %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <p><a href="{% url 'invites' %}">Invite a friend</a> · <a href="{% url 'home' %}">Home</a></p>
+{% endblock %}

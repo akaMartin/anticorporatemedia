@@ -6,6 +6,8 @@ from django.shortcuts import redirect, render
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from social import friendships
+
 from .forms import SignupForm
 from .models import Invite
 
@@ -38,8 +40,8 @@ def signup(request, token):
     if request.user.is_authenticated:
         return redirect("home")
 
-    _usable_invite_or_404(token)
-    form = SignupForm(request.POST or None)
+    invite = _usable_invite_or_404(token)
+    form = SignupForm(request.POST or None, inviter=invite.created_by)
 
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -47,7 +49,11 @@ def signup(request, token):
             invite = _usable_invite_or_404(token, lock=True)
             user = form.save()
             invite.mark_used(user)
+            if form.cleaned_data.get("befriend_inviter"):
+                friendships.befriend_through_invite(invite.created_by, user)
         login(request, user)
         return redirect("home")
 
-    return render(request, "accounts/signup.html", {"form": form})
+    return render(
+        request, "accounts/signup.html", {"form": form, "inviter": invite.created_by}
+    )

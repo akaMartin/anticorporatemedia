@@ -5,6 +5,7 @@
 {% block content %}
   <h1>Invite a friend</h1>
   <p>Each link works once and expires after 14 days. Send it only to someone you know.</p>
+  <p>An invite also offers your friendship: when they join, you'll become friends unless they choose not to.</p>
   <form method="post">
     {% csrf_token %}
     <button type="submit">Create an invite link</button>

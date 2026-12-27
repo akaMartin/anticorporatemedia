@@ -29,6 +29,18 @@ class SignupForm(UserCreationForm):
         labels = {"display_name": "Your name"}
         help_texts = {"display_name": "What friends will see, e.g. Ana Silva."}
 
+    def __init__(self, *args, inviter=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The invite is the inviter's friend request; leaving this ticked
+        # accepts it (decision 0006). No offer if their account is gone.
+        if inviter is not None:
+            self.fields["befriend_inviter"] = forms.BooleanField(
+                label=f"Be friends with {inviter}",
+                help_text="Untick this if you'd rather not. You can add friends later.",
+                initial=True,
+                required=False,
+            )
+
     def clean_email(self):
         email = self.cleaned_data["email"]
         if get_user_model().objects.filter(email__iexact=email).exists():

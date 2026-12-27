@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ question }} · Noncorporate Media{% endblock %}
+
+{% block content %}
+  <h1>{{ question }}</h1>
+  <p>{{ explanation }}</p>
+  <form method="post" action="{{ action }}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">{{ yes }}</button>
+    <a href="{{ next }}">Cancel</a>
+  </form>
+{% endblock %}

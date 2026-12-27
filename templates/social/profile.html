@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ owner }} · Noncorporate Media{% endblock %}
+
+{% block content %}
+  <h1>{{ owner }}</h1>
+  <p>@{{ owner.username }}</p>
+
+  {% if access != "self" %}
+    <p>
+      {% if status == "friends" %}
+        Friends.
+        <a href="{% url 'unfriend' owner.username %}?next={{ request.get_full_path|urlencode }}">Unfriend</a>
+      {% elif status == "sent" %}
+        Request sent.
+        {% url 'cancel_request' owner.username as action %}{% include "social/_button.html" with label="Cancel request" %}
+      {% elif status == "received" %}
+        {{ owner }} wants to be friends.
+        {% url 'accept_request' owner.username as action %}{% include "social/_button.html" with label="Accept" %}
+        {% url 'decline_request' owner.username as action %}{% include "social/_button.html" with label="Decline" %}
+      {% else %}
+        {% url 'send_request' owner.username as action %}{% include "social/_button.html" with label="Add friend" %}
+      {% endif %}
+    </p>
+  {% endif %}
+
+  {% if access == "card" %}
+    <h2>Mutual friends</h2>
+    {% include "social/_people.html" with people=mutual_friends empty="No mutual friends." %}
+  {% else %}
+    <h2>Friends</h2>
+    {% include "social/_people.html" with people=friends empty="No friends yet." %}
+  {% endif %}
+
+  {% if access != "self" %}
+    <p>
+      <a href="{% url 'block' owner.username %}?next={{ request.get_full_path|urlencode }}">Block</a>
+    </p>
+  {% endif %}
+
+  <p><a href="{% url 'friends' %}">Friends</a> · <a href="{% url 'home' %}">Home</a></p>
+{% endblock %}

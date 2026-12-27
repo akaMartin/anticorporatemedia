@@ -1,6 +1,7 @@
 """Invite-only signup for adults (spec: Accounts; decision 0004; CLAUDE.md)."""
 
 import datetime
+import html
 
 import pytest
 from django.apps import apps
@@ -190,6 +191,51 @@ def test_email_already_in_use_is_a_form_error_ignoring_case(client, invite, invi
     response = client.post(signup_url(invite), signup_data(email="ANA@example.com"))
     assert response.status_code == 200
     assert "email" in response.context["form"].errors
+
+
+# --- Becoming friends with the inviter (decision 0006) -----------------------
+
+
+def test_signup_offers_friendship_with_inviter_pre_ticked(client, invite):
+    form = client.get(signup_url(invite)).context["form"]
+    assert "befriend_inviter" in form.fields
+    assert form.fields["befriend_inviter"].initial is True
+    assert "Be friends with Ana" in form.fields["befriend_inviter"].label
+
+
+def test_invites_page_tells_inviter_it_offers_friendship(client, inviter):
+    client.force_login(inviter)
+    content = html.unescape(client.get(reverse("invites")).content.decode())
+    assert "also offers your friendship" in content
+
+
+def test_signup_page_names_the_inviter(client, invite):
+    content = html.unescape(client.get(signup_url(invite)).content.decode())
+    assert "Ana invited you" in content
+
+
+def test_ticked_box_makes_new_member_friends_with_inviter(client, invite, inviter):
+    from social.permissions import are_friends
+
+    client.post(signup_url(invite), signup_data(befriend_inviter="on"))
+    ben = get_user_model().objects.get(username="ben")
+    assert are_friends(ben, inviter)
+
+
+def test_unticked_box_means_no_friendship(client, invite, inviter):
+    from social.permissions import are_friends
+
+    client.post(signup_url(invite), signup_data())  # unticked boxes aren't sent
+    ben = get_user_model().objects.get(username="ben")
+    assert not are_friends(ben, inviter)
+
+
+def test_no_friendship_offer_if_inviter_account_is_gone(client, invite, inviter):
+    inviter.delete()
+    form = client.get(signup_url(invite)).context["form"]
+    assert "befriend_inviter" not in form.fields
+    response = client.post(signup_url(invite), signup_data(befriend_inviter="on"))
+    assert response.status_code == 302
 
 
 # --- Adults only ------------------------------------------------------------
