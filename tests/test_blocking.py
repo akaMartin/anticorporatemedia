@@ -155,6 +155,26 @@ def test_block_button_from_a_profile(client, ana, ben):
     assert not are_friends(ana, ben)
 
 
+def test_blocked_person_cannot_tell_a_block_from_a_deleted_account(client, ana, ben, make_user):
+    # Ana blocks Ben. To Ben, Ana must look exactly like an account that
+    # doesn't exist, on every URL, including unblock.
+    friendships.block(ana, ben)
+    gone = make_user("gone")
+    gone.delete()
+    client.force_login(ben)
+    for name in ["profile", "send_request", "unblock", "block", "unfriend"]:
+        method = client.get if name == "profile" else client.post
+        blocked = method(reverse(name, args=["ana"])).status_code
+        deleted = method(reverse(name, args=["gone"])).status_code
+        assert blocked == deleted == 404, name
+    assert is_blocked(ana, ben)
+
+
+def test_unblocking_someone_you_havent_blocked_is_not_found(client, ana, ben):
+    client.force_login(ana)
+    assert client.post(reverse("unblock", args=["ben"])).status_code == 404
+
+
 def test_unblock_button(client, ana, ben):
     friendships.block(ana, ben)
     client.force_login(ana)

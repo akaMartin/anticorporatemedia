@@ -57,7 +57,13 @@ def _safe_next(request):
     return reverse("friends")
 
 
-def _action(fn, *, allow_blocked=False, confirm=None):
+def _person_you_blocked(request, username):
+    """Only people the requester has blocked. Anyone else is "not found", so
+    a blocked person can't use this URL to learn they were blocked."""
+    return get_object_or_404(permissions.blocked_by(request.user), username=username)
+
+
+def _action(fn, *, find_person=_other_person, confirm=None):
     """A button that runs `fn(request.user, other)` and goes back.
 
     With `confirm` (the page's wording), opening the URL shows an "Are you
@@ -66,10 +72,7 @@ def _action(fn, *, allow_blocked=False, confirm=None):
 
     @require_http_methods(["GET", "POST"] if confirm else ["POST"])
     def view(request, username):
-        if allow_blocked:
-            other = get_object_or_404(get_user_model(), username=username)
-        else:
-            other = _other_person(request, username)
+        other = find_person(request, username)
         if request.method == "GET":
             return render(
                 request,
@@ -114,5 +117,4 @@ block = _action(
         "yes": "Yes, block",
     },
 )
-# The blocker's own list of blocks is the only way to reach this.
-unblock = _action(friendships.unblock, allow_blocked=True)
+unblock = _action(friendships.unblock, find_person=_person_you_blocked)
