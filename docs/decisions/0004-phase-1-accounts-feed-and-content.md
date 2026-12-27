@@ -10,6 +10,7 @@
 
 - **Email is required at signup** and unique per account. Phase 1 sends no email, but password reset and export notices will need it.
 - **Invite links** are single-use, expire after 14 days, and record who invited whom. In Phase 1 anyone can create invites, with no limit (per-user limits come in Phase 6).
+- **The invite log is kept when an account is deleted** (amended 2026-12-27). Each invite saves the inviter's and the new member's usernames when it's created and used. Deleting either account empties the link to that account but keeps the usernames and dates, so admins can still trace invite chains.
 - **The first account** is created by hand from the command line.
 - **Profile photos** are visible to any logged-in user except where a block applies, because non-friend profile cards show a photo (core rule 7). Post photos stay friends-only (decision 0002).
 
@@ -54,5 +55,6 @@
 ## Tradeoffs
 
 - Hard deletes can't be undone, and deleted content remains in backups until they expire.
+- A deleted account's username stays in the invite log permanently. The privacy page must say so.
 - Profile photos are visible beyond friends, so users should choose them knowing that.
 - Self-declared date of birth is an attestation, not verification.

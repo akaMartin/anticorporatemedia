@@ -35,16 +35,15 @@ def _new_invite_token():
     return secrets.token_urlsafe(32)
 
 
-def _invite_expiry():
-    return timezone.now() + INVITE_LIFETIME
-
-
 class Invite(models.Model):
-    """A single-use signup link that expires after 14 days (decision 0004)."""
+    """A single-use signup link that expires after 14 days (decision 0004).
+
+    Invites are also the log of who invited whom. The log is kept when either
+    account is deleted: the links to the accounts become empty, but the
+    usernames saved here remain (decision 0004).
+    """
 
     token = models.CharField(max_length=64, unique=True, default=_new_invite_token, editable=False)
-    # Kept if the inviter's account is later deleted, so the invite chain
-    # stays visible to admins.
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -61,6 +60,10 @@ class Invite(models.Model):
         related_name="invite_used",
     )
     used_at = models.DateTimeField(null=True, blank=True)
+    # Usernames saved when the invite is created and used, so the log
+    # survives account deletion.
+    created_by_username = models.CharField(max_length=150, blank=True, editable=False)
+    used_by_username = models.CharField(max_length=150, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -68,7 +71,15 @@ class Invite(models.Model):
     def save(self, *args, **kwargs):
         if self.expires_at is None:
             self.expires_at = self.created_at + INVITE_LIFETIME
+        if self.created_by is not None and not self.created_by_username:
+            self.created_by_username = self.created_by.username
         super().save(*args, **kwargs)
+
+    def mark_used(self, user):
+        self.used_by = user
+        self.used_by_username = user.username
+        self.used_at = timezone.now()
+        self.save(update_fields=["used_by", "used_by_username", "used_at"])
 
     @property
     def is_used(self):

@@ -70,6 +70,37 @@ def test_invite_tokens_are_long_and_unique(inviter):
     assert len(first.token) >= 32
 
 
+# --- The invite log survives account deletion ---------------------------------
+
+
+def test_invite_log_keeps_inviter_after_their_account_is_deleted(client, invite, inviter):
+    client.post(signup_url(invite), signup_data())
+    inviter.delete()
+    invite.refresh_from_db()
+    assert invite.created_by is None
+    assert invite.created_by_username == "ana"
+    assert invite.used_by_username == "ben"
+
+
+def test_invite_log_keeps_invited_user_after_their_account_is_deleted(client, invite):
+    client.post(signup_url(invite), signup_data())
+    get_user_model().objects.get(username="ben").delete()
+    invite.refresh_from_db()
+    assert invite.used_by is None
+    assert invite.used_by_username == "ben"
+    assert invite.created_by_username == "ana"
+    assert invite.used_at is not None
+
+
+def test_invite_cannot_be_reused_after_invited_user_is_deleted(client, invite):
+    client.post(signup_url(invite), signup_data())
+    get_user_model().objects.get(username="ben").delete()
+    client.logout()
+    response = client.post(signup_url(invite), signup_data(username="cy", email="cy@example.com"))
+    assert response.status_code == 404
+    assert not get_user_model().objects.filter(username="cy").exists()
+
+
 def test_invites_page_requires_login(client):
     response = client.get(reverse("invites"))
     assert response.status_code == 302
@@ -202,6 +233,105 @@ def test_date_of_birth_is_never_stored(client, invite):
     everything = serializers.serialize("json", _all_objects())
     for form in (ADULT_DOB.isoformat(), ADULT_DOB.strftime("%m/%d/%Y")):
         assert form not in everything
+
+
+def test_date_of_birth_is_not_kept_in_the_session(client, invite):
+    # Session data is stored encoded, so the database search above can't see it.
+    client.post(signup_url(invite), signup_data())
+    session_values = str(dict(client.session.items()))
+    assert ADULT_DOB.isoformat() not in session_values
+    assert "date_of_birth" not in session_values
+
+
+def test_expired_link_shows_the_friendly_not_found_page(client, invite):
+    # Tests run with DEBUG off, as production does, so templates/404.html is used.
+    invite.expires_at = timezone.now() - datetime.timedelta(seconds=1)
+    invite.save()
+    response = client.get(signup_url(invite))
+    assert response.status_code == 404
+    assert "ask them for a new link" in response.content.decode()
+
+
+def test_username_differing_only_in_case_is_rejected(client, invite, inviter):
+    response = client.post(signup_url(invite), signup_data(username="ANA"))
+    assert response.status_code == 200
+    assert "username" in response.context["form"].errors
+
+
+def test_admin_can_add_invite_without_typing_an_expiry_date(client, inviter):
+    admin_user = get_user_model().objects.create_superuser(
+        username="admin", email="admin@example.com", password="x", display_name="Admin"
+    )
+    client.force_login(admin_user)
+    response = client.post(reverse("admin:accounts_invite_add"), {"created_by": inviter.pk})
+    assert response.status_code == 302, response.context["adminform"].form.errors
+    invite = Invite.objects.get()
+    assert invite.expires_at - invite.created_at == datetime.timedelta(days=14)
+
+
+def test_admin_cannot_rewrite_the_invite_log(client, invite, inviter):
+    client.post(signup_url(invite), signup_data())
+    client.logout()
+    ben = get_user_model().objects.get(username="ben")
+    cy = get_user_model().objects.create_user(
+        username="cy", email="cy@example.com", password="x", display_name="Cy"
+    )
+    admin_user = get_user_model().objects.create_superuser(
+        username="admin", email="admin@example.com", password="x", display_name="Admin"
+    )
+    client.force_login(admin_user)
+    client.post(
+        reverse("admin:accounts_invite_change", args=[invite.pk]),
+        {
+            "created_by": cy.pk,
+            "used_by": cy.pk,
+            "used_at_0": "2020-01-01",
+            "used_at_1": "00:00:00",
+        },
+    )
+    invite.refresh_from_db()
+    assert invite.created_by == inviter
+    assert invite.created_by_username == "ana"
+    assert invite.used_by == ben
+    assert invite.used_by_username == "ben"
+    assert invite.used_at.year != 2020
+
+
+@pytest.fixture
+def admin_client_with_used_invite(client, invite):
+    client.post(signup_url(invite), signup_data())
+    client.logout()
+    admin_user = get_user_model().objects.create_superuser(
+        username="admin", email="admin@example.com", password="x", display_name="Admin"
+    )
+    client.force_login(admin_user)
+    return client
+
+
+def test_admin_cannot_delete_a_used_invite(admin_client_with_used_invite, invite):
+    client = admin_client_with_used_invite
+    url = reverse("admin:accounts_invite_delete", args=[invite.pk])
+    assert client.get(url).status_code == 403
+    assert client.post(url, {"post": "yes"}).status_code == 403
+    assert Invite.objects.filter(pk=invite.pk).exists()
+
+
+def test_admin_bulk_delete_skips_used_invites(admin_client_with_used_invite, invite, inviter):
+    client = admin_client_with_used_invite
+    unused = Invite.objects.create(created_by=inviter)
+    client.post(
+        reverse("admin:accounts_invite_changelist"),
+        {"action": "delete_selected", "_selected_action": [invite.pk, unused.pk], "post": "yes"},
+    )
+    assert Invite.objects.filter(pk=invite.pk).exists()
+
+
+def test_admin_can_delete_an_unused_invite(admin_client_with_used_invite, inviter):
+    client = admin_client_with_used_invite
+    unused = Invite.objects.create(created_by=inviter)
+    url = reverse("admin:accounts_invite_delete", args=[unused.pk])
+    assert client.post(url, {"post": "yes"}).status_code == 302
+    assert not Invite.objects.filter(pk=unused.pk).exists()
 
 
 def test_date_of_birth_is_hidden_from_error_reports(client, invite):

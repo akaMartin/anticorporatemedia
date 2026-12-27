@@ -3,7 +3,6 @@ from django.contrib.auth.decorators import login_not_required
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
@@ -47,9 +46,7 @@ def signup(request, token):
             # Lock the invite row so two people can't use the same link at once.
             invite = _usable_invite_or_404(token, lock=True)
             user = form.save()
-            invite.used_by = user
-            invite.used_at = timezone.now()
-            invite.save(update_fields=["used_by", "used_at"])
+            invite.mark_used(user)
         login(request, user)
         return redirect("home")
 

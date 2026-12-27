@@ -16,7 +16,7 @@
       {% for invite in invites %}
         <li>
           {% if invite.is_used %}
-            Used by {{ invite.used_by|default:"a deleted account" }} on {{ invite.used_at|date }}
+            Used by {{ invite.used_by|default:invite.used_by_username }} on {{ invite.used_at|date }}
           {% elif invite.is_expired %}
             Expired on {{ invite.expires_at|date }}
           {% else %}
