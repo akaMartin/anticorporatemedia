@@ -65,7 +65,7 @@ The launch feature set is deliberately small. Everything else waits until friend
 | --- | --- |
 | Data export | One button on the account page; see Data export below. |
 | Tagging | Tag friends in any post; only the poster can tag people in a photo. Photo tags offer the tagged person an opt-in share to their wall and their friends' feeds. A share points to the original photo, so deleting the post removes it everywhere. Remove a tag of yourself. |
-| Account deletion (self-serve) | Removes the profile, posts, photos, likes and friendships; comments remain, attributed to "Deleted user." Export is offered first. |
+| Account deletion (self-serve) | Removes the profile, posts, photos, likes and friendships; comments remain, attributed to "Deleted user." The invite log keeps the username, so invite chains stay traceable (decision 0004). Export is offered first. |
 | Posts | Link preview cards, multiple photos per post, editing your own posts. |
 | Notifications | Optional email notifications for each in-app notification, with default set to on but easily modifiable (button within email, easy notification controls in account settings). |
 | Invites | Per-user invite limits. |

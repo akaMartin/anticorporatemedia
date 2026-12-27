@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Invites · Noncorporate Media{% endblock %}
+
+{% block content %}
+  <h1>Invite a friend</h1>
+  <p>Each link works once and expires after 14 days. Send it only to someone you know.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Create an invite link</button>
+  </form>
+
+  {% if invites %}
+    <h2>Your invites</h2>
+    <ul>
+      {% for invite in invites %}
+        <li>
+          {% if invite.is_used %}
+            Used by {{ invite.used_by|default:invite.used_by_username }} on {{ invite.used_at|date }}
+          {% elif invite.is_expired %}
+            Expired on {{ invite.expires_at|date }}
+          {% else %}
+            <input type="text" readonly size="60"
+                   value="{{ request.scheme }}://{{ request.get_host }}{% url 'signup' invite.token %}">
+            (expires {{ invite.expires_at|date }})
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <p><a href="{% url 'home' %}">Back</a></p>
+{% endblock %}

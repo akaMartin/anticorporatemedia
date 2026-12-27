@@ -2,7 +2,8 @@
 
 {% block content %}
   <h1>Noncorporate Media</h1>
-  <p>Signed in as {{ user.username }}.</p>
+  <p>Signed in as {{ user.display_name|default:user.username }}.</p>
+  <p><a href="{% url 'invites' %}">Invite a friend</a></p>
   <form method="post" action="{% url 'logout' %}">
     {% csrf_token %}
     <button type="submit">Log out</button>
